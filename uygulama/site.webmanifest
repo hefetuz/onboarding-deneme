@@ -1,0 +1,1 @@
+{"name":"Duamatik denemesi","short_name":"Duamatik","start_url":"./","scope":"./","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"portrait","background_color":"#7fcaf7","theme_color":"#7fcaf7","icons":[{"src":"simge.png","sizes":"1024x1024","type":"image/png"}]}

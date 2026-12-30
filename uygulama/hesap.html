@@ -465,5 +465,5 @@ addEventListener('resize', () => { if (KT) { KT.style.setProperty('--z', innerWi
 window.GIZLE = () => { VER(); SAKLAN(); };
 window.GOSTER = (hedef, o = {}) => { AL(); ACIL(hedef, o); };
 window.GERI = () => { if (!__A) return KB.cik(SEK, 'geri'); if (KOKLER.includes(__A.id)) return KB.cik(SEK, 'geri'); __A.git.geri(); return 1; };
-document.fonts.ready.then(() => KB.hazir(SEK, window));
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]).then(() => KB.hazir(SEK, window));
 </script></body></html>

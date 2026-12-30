@@ -1107,5 +1107,5 @@ window.GOSTER = (hedef, o = {}) => {
   if (EKRAN[id] && ['ayarlar', 'sehir'].includes(id)) { const e = document.createElement('div'); KAP.append(e); e.style.setProperty('--z', innerWidth / 390); e.style.height = innerHeight / (innerWidth / 390) + 'px'; T1 = Telefon(e, id, d, DCIK); if (id === 'ayarlar') { const U = T1.s.uy; for (const a in U) U[a] = KB.P.G.uyg.includes(a) ? 1 : 0; T1.yaz(0); } return; }
   const h = document.createElement('div'); h.style.cssText = 'position:fixed;inset:0'; KAP.append(h); KL1 = KalanKur(h.attachShadow({ mode: 'open' }), id, Math.max(0, KEKRAN[id].hl.findIndex(x => x[0] === d)), [innerWidth, innerHeight], KCIK);
 };
-document.fonts.ready.then(() => KB.hazir('ek', window));
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]).then(() => KB.hazir('ek', window));
 </script></body></html>
