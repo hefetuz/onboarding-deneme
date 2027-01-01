@@ -1,0 +1,17 @@
+# Quran text attribution
+
+The Arabic Quran text is based on the Tanzil Quran Text, obtained through the Al Quran Cloud `quran-uthmani` edition.
+
+Copyright © 2008–2026 Tanzil Project. Licensed under Creative Commons Attribution 3.0. Verbatim Quran text may be copied and distributed, but its wording must not be changed. Source: https://tanzil.net
+
+The basmala supplied before the first numbered verse of each applicable surah is stored and displayed as a separate surah opening; its text is preserved verbatim.
+
+Where Tanzil spells an assimilated tanwin as tanwin plus a small meem, the site draws the open tanwin signs (U+08F0 to U+08F2), as printed mushafs do. This happens only while drawing; the stored text is unchanged.
+
+The Turkish translation is the Diyanet Vakfı edition exposed by Al Quran Cloud as `tr.vakfi`. Source: https://alquran.cloud
+
+Typing errors in that file (joined or misspelled words, three missing passages) are corrected from the list in scripts/quran-text-corrections.json, checked against the Diyanet Vakfı text on kuranmeali.com. Differences between printings of the translation are left as they are.
+
+Quran navigation uses quran-meta 7.0.0 by quran-center (MIT). Source https://github.com/quran-center/quran-meta. License preserved at assets/vendor/quran-meta-LICENSE.txt. Uses Hafs / 604-page Madinah metadata.
+
+Reader sources and upstream terms are recorded in assets/quran/SOURCES.txt. Mushaf uses the original Hafs artwork from Quran.ws, with source blob verification. Turkish commentary is el-Muhtasar, QUL resource 258 via tafsir_api v1.2.3.
