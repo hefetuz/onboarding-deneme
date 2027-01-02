@@ -862,11 +862,106 @@ const DOVGU = [['Doğru!', 'Correct!'], ['Aynen öyle!', 'Exactly!'], ['Güzel!'
 const cubuk = (s, sag = '') => `<div class="cbk2"><button class="cr" data-k="cik" aria-label="${t('Dersten çık', 'Leave the lesson')}">${IK.carpi}</button><div class="cb ${s.kom >= 10 ? 'k2' : s.kom >= 5 ? 'k1' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(s.p * 100)}"><i class="${s.p0 !== undefined && s.p0 !== s.p ? 'ilr' : ''}" style="--p:${s.p};--q:${s.p0 ?? s.p}"></i>${s.kom >= 2 && s.faz === 'dogru' ? `<em style="--p:${s.p}">${t(`Üst üste ${s.kom}`, `${s.kom} in a row`)}</em>` : ''}</div>${sag}</div>`;
 const cizSoz = (s, q) => { const Y = YOL[HRF[q.harf]].c, n = s.cz || 0, k = Y[n], nk = Y.length - n; return !n ? t('Mavi oku parmağınla götür.', 'Drag the blue arrow with your finger.') : typeof k === 'string' ? t('Şimdi kalan çizgiyi çek.', 'Now draw the last stroke.') : typeof Y[n - 1] === 'string' ? (nk > 1 ? t(`Şimdi ${nk} noktasını koy.`, `Now add its ${nk} dots.`) : t('Şimdi noktasını koy.', 'Now add the dot.')) : t('Bir nokta daha.', 'One more dot.'); };
 const hak = n => { const max = n > 2 ? 3 : 2, left = Math.max(0, n - 1); return `<div class="hak" role="img" aria-label="${t(`${left} yanlış hakkı kaldı`, `${left} ${left === 1 ? 'mistake' : 'mistakes'} left`)}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? '' : 'g'}"></i>`).join('')}</div>`; };
+
+// ─── Akıllı ipucu v1 ────────────────────────────────────────────────────────
+// 30 ipucu metni İlahiyat Denetçisi ön denetiminden geçti; bir ilahiyatçı
+// veya kurrânın son onayı gelmeden bu bayrak açılmayacak / ipuçları yayına
+// alınmayacak.
+const AKILLI_IPUCU_BAYRAK = false;
+
+const AKILLI_IPUCU_HARF = {
+  'مه': 'Mim ile He\'yi karıştırdın. Mim\'in küçük, dolu bir başı ve aşağı inen bir kuyruğu var. He tek başına yazılınca bir halkadır ve kuyruğu yoktur.',
+  'در': 'Dal ile Ra\'yı karıştırdın. Dal köşelidir, Ra ise yuvarlak bir kıvrımla aşağı iner.',
+  'تن': 'Te ile Nun\'u karıştırdın. Te\'nin iki noktası üsttedir. Nun\'un tek noktası vardır. Nun\'un çanağı Te\'ninkinden derindir ve satırın altına iner.',
+  'ني': 'Nun ile Ye\'yi karıştırdın. Nun\'un tek noktası üsttedir. Ye\'nin iki noktası alttadır. Kelime sonunda Ye bazen noktasız yazılır ve kuyruğu geriye doğru kıvrılır.',
+  'بن': 'Be ile Nun\'u karıştırdın. İkisinin de tek noktası var: Be\'nin noktası altta, Nun\'un noktası üstte.',
+  'بي': 'Be ile Ye\'yi karıştırdın. İkisinin de noktaları altta: Be\'nin bir, Ye\'nin iki noktası var. Kelime sonunda Ye bazen noktasız yazılır ve kuyruğu geriye doğru kıvrılır.',
+  'سص': 'Sin ile Sad\'ı karıştırdın. Sin\'in üç küçük dişi vardır ve ince okunur (üstünle \'se\'). Sad\'ın yumurta gibi kapalı bir başı vardır ve kalın okunur (üstünle \'sa\').',
+  'صض': 'Sad ile Dad\'ı karıştırdın. Gövdeleri aynı; Dad\'ın üstünde bir nokta var, Sad\'ın noktası yok.',
+  'مو': 'Mim ile Vav\'ı karıştırdın. Mim\'in kuyruğu düz aşağı iner. Vav\'ın kuyruğu kıvrılarak sola döner.',
+  'قك': 'Kaf ile Kef\'i karıştırdın. Kaf kalın okunur, üstünde iki nokta vardır. Kef ince okunur; üstünde yatık bir çizgi ya da içinde küçük bir işaret vardır.',
+  'هو': 'He ile Vav\'ı karıştırdın. He tek başına yazılınca bir halkadır. Vav\'ın halkasının altında aşağı inen bir kuyruk vardır.',
+  'فق': 'Fe ile Kaf\'ı karıştırdın. Fe\'nin üstünde tek nokta var. Kaf\'ın üstünde iki nokta var.',
+  'كل': 'Kef ile Lâm\'ı karıştırdın. Lâm uzun, dik bir çizgidir; sonda altı çengel gibi kıvrılır. Kef\'in üstünde yatık bir çizgi ya da içinde küçük bir işaret vardır.',
+  'عغ': 'Ayn ile Gayn\'ı karıştırdın. Gövdeleri aynı; Gayn\'ın üstünde bir nokta var, Ayn\'ın noktası yok.',
+  'بت': 'Be ile Te\'yi karıştırdın. Be\'nin tek noktası altta. Te\'nin iki noktası üstte.',
+  'دذ': 'Dal ile Zel\'i karıştırdın. Gövdeleri aynı; Zel\'in üstünde bir nokta var, Dal\'ın noktası yok.',
+  'بث': 'Be ile Se\'yi karıştırdın. Be\'nin tek noktası altta. Se\'nin üç noktası üstte.',
+  'تي': 'Te ile Ye\'yi karıştırdın. İkisinin de iki noktası var: Te\'nin noktaları üstte, Ye\'nin noktaları altta. Kelime sonunda Ye bazen noktasız yazılır ve kuyruğu geriye doğru kıvrılır.',
+  'سش': 'Sin ile Şın\'ı karıştırdın. Sin\'in noktası yok. Şın\'ın üstünde üç nokta var.',
+  'تث': 'Te ile Se\'yi karıştırdın. Te\'nin iki noktası var. Se\'nin üç noktası var.',
+  'رز': 'Ra ile Ze\'yi karıştırdın. Gövdeleri aynı; Ze\'nin üstünde bir nokta var, Ra\'nın noktası yok.',
+  'حخ': 'Ha ile Hı\'yı karıştırdın. Gövdeleri aynı; Hı\'nın üstünde bir nokta var, Ha\'nın noktası yok.'
+};
+
+const AKILLI_IPUCU_KURAL = {
+  ustunEsre: 'Harekeyi karıştırdın. Üstteki çizgi üstündür, \'e\' okutur (kalın harflerde \'a\'). Alttaki çizgi esredir, \'i\' okutur (kalın harflerde \'ı\').',
+  esreOtre: 'Harekeyi karıştırdın. Alttaki çizgi esredir, \'i\' okutur (kalın harflerde \'ı\'). Üstteki küçük vav gibi işaret ötredir, \'ü\' okutur (kalın harflerde \'u\').',
+  ustunOtre: 'Harekeyi karıştırdın. Üstteki çizgi üstündür, \'e\' okutur (kalın harflerde \'a\'). Üstteki küçük vav gibi işaret ötredir, \'ü\' okutur (kalın harflerde \'u\').',
+  kisaUzun: 'Sesin uzunluğunu karıştırdın. Üstünden sonra Elif, esreden sonra harekesiz Ye, ötreden sonra harekesiz Vav gelirse ses uzar: \'e\' yerine \'â\', \'i\' yerine \'î\', \'ü\' yerine \'û\' okunur.',
+  seddeSiz: 'Şeddeyi gözden kaçırdın. Harfin üstündeki küçük "w" işareti şeddedir; o harf iki kez okunur: önce harekesiz, sonra harekeli.',
+  gunesLam: '"El" takısındaki Lâm\'a dikkat et. Sonraki harfte şedde varsa Lâm okunmaz, sonraki harf iki kez okunur: ٱلنَّاسِ "en-nâs".',
+  tenvin: 'Tenvini karıştırdın. İki üstün \'en\', iki esre \'in\', iki ötre \'ün\' okutur. Kalın harflerde bunlar \'an\', \'ın\', \'un\' olur.',
+  hemzeYer: 'Hemzenin yerine dikkat et. Hemze Elif\'in altındaysa her zaman esrelidir ve \'i\' okunur. Üstündeyse harekesine bak: üstünle \'e\', ötreyle \'ü\' okunur.'
+};
+
+// Şıklar gerçek veride [html, harf adı] biçimindedir; yalnız görünen metin karşılaştırılır.
+const akilliMetin = v => String((Array.isArray(v) ? v[0] : v) ?? '').replace(/<[^>]+>/g, '').replace(/\u2060/g, '').normalize('NFC').trim().toLowerCase();
+const akilliHarekesiz = v => akilliMetin(v).replace(/[\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/g, '');
+// İki metin arasında tek harf değişmiş, eksik ya da fazlaysa farkı döndürür; yoksa null.
+function akilliTekFark(a, b) {
+  if (a === b) return null;
+  if (a.length === b.length) {
+    let d = -1;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { if (d >= 0) return null; d = i; }
+    return { tur: 'degis', sec: a[d], dog: b[d], i: d };
+  }
+  const [kisa, uzun, tur] = a.length < b.length ? [a, b, 'eksik'] : [b, a, 'fazla'];
+  if (uzun.length - kisa.length !== 1) return null;
+  let i = 0;
+  while (i < kisa.length && kisa[i] === uzun[i]) i++;
+  return kisa.slice(i) === uzun.slice(i + 1) ? { tur, harf: uzun[i], i, kisa, uzun } : null;
+}
+const akilliHarfCifti = (x, y) => AKILLI_IPUCU_HARF[x + y] || AKILLI_IPUCU_HARF[y + x] || '';
+function akilliHarfFarki(secilen, dogru) {
+  const fark = akilliTekFark(secilen, dogru);
+  return fark?.tur === 'degis' ? akilliHarfCifti(fark.sec, fark.dog) : '';
+}
+// Okunuştaki ünlünün harekesi: 0 üstün, 1 esre, 2 ötre; uz: uzun ses.
+const AKILLI_UNLU = { e: [0], a: [0], i: [1], 'ı': [1], 'ü': [2], u: [2], 'â': [0, 1], 'î': [1, 1], 'û': [2, 1] };
+function akilliOkuIpucu(sel, cor, buy) {
+  const K = AKILLI_IPUCU_KURAL, fark = akilliTekFark(sel, cor);
+  const u1 = fark?.tur === 'degis' ? AKILLI_UNLU[fark.sec] : null, u2 = u1 ? AKILLI_UNLU[fark.dog] : null;
+  const kisaFark = u1 && u2 && !u1[1] && !u2[1] && u1[0] !== u2[0] ? u1[0] + u2[0] : 0; // 1: üstün/esre, 2: üstün/ötre, 3: esre/ötre
+  // Öncelik: 30, 28, 27, 29, 26, 23–25.
+  if (kisaFark === 1 && fark.i === 0 && /^[إأ]/.test(buy)) return K.hemzeYer;
+  if (/^ٱل[تثدذرزسشصضطظلن][\u064b-\u0650]?\u0651/.test(buy) && /^el[- ]/.test(sel) && !/^el[- ]/.test(cor)) return K.gunesLam;
+  if (fark?.tur === 'eksik' && buy.includes('\u0651') && fark.uzun.slice(0, fark.i).replace(/-$/, '').endsWith(fark.harf)) return K.seddeSiz;
+  const kok = /[\u064b-\u064d][اى]?$/.test(buy) ? cor.match(/^(.*)[eaiıüu]n$/)?.[1] : null;
+  if (kok != null && sel.startsWith(kok) && /^(?:[eaiıüu]n?|[âîû])?$/.test(sel.slice(kok.length))) return K.tenvin;
+  if (u1 && u2 && u1[0] === u2[0] && !!u1[1] !== !!u2[1]) return K.kisaUzun;
+  return ['', K.ustunEsre, K.ustunOtre, K.esreOtre][kisaFark];
+}
+function akilliIpucu(s, q) {
+  if (!AKILLI_IPUCU_BAYRAK || !s || !q) return '';
+  // Hece/kelime kurma: öğrencinin dizdiği taşlar ile doğru dizilim
+  if (q.tur === 'hece') {
+    if (!Array.isArray(s.diz) || s.diz.length !== q.par?.length) return '';
+    return akilliHarfFarki(s.diz.map(i => akilliHarekesiz(q.hav[i])).join(''), q.par.map(akilliHarekesiz).join(''));
+  }
+  if (s.sec == null || s.sec === q.dog || !Array.isArray(q.op) || !q.op[s.sec] || !q.op[q.dog]) return '';
+  const secilen = q.op[s.sec], dogru = q.op[q.dog];
+  if (q.tur === 'oku') return akilliOkuIpucu(akilliMetin(secilen), akilliMetin(dogru), akilliMetin(q.buy));
+  // Harf seçme, dinleme, diğer kartlar ve eksik kelime; anlam soruları (liste, bul) dışarıda
+  return q.tur === 'kart' || q.tur === 'eksik' ? akilliHarfFarki(akilliHarekesiz(secilen), akilliHarekesiz(dogru)) : '';
+}
+// ─── Akıllı ipucu v1 sonu ───────────────────────────────────────────────────
+
 function serit(s, q) {
   const a = s.an ? 'gelir' : '';
   if (s.faz === 'atla') return `<div class="srt sa ${a}"><h3>${q.tur === 'soyle' ? t('Bu alıştırma puansızdır.', 'This practice is ungraded.') : t('Bu derste dinleme sorusu yok.', 'No listening in this lesson.')}</h3>${db(t('Geri al', 'Undo'), 'gerial', 'c-cz')}${db(t('Devam et', 'Continue'), 'dev')}</div>`;
   if (s.faz === 'dogru') return `<div class="srt dg3 ${a}" role="status"><h3><i>${IK.tik}</i>${ara0(DOVGU[(s.kom || 0) % 4])}</h3>${s.faz2 || ''}${db(t('Devam et', 'Continue'), 'dev', 'c-ay')}</div>`;
-  if (s.faz === 'yanlis') return `<div class="srt yn ${a}" role="status"><h3><i>${IK.carpi}</i>${t('Olmadı', 'Not quite')}</h3><p class="cev"><b>${t('Doğrusu', 'Answer')}</b><span>${q.ce}</span></p>${q.ip ? `<p>${q.ip.replace(/ (\d+)\.$/, '&nbsp;$1.')}</p>` : ''}${db(t('Anladım', 'Got it'), 'dev', 'c-ki')}</div>`;
+  if (s.faz === 'yanlis') { const akIpucu = akilliIpucu(s, q); return `<div class="srt yn ${a}" role="status"><h3><i>${IK.carpi}</i>${t('Olmadı', 'Not quite')}</h3><p class="cev"><b>${t('Doğrusu', 'Answer')}</b><span>${q.ce}</span></p>${q.ip ? `<p>${q.ip.replace(/ (\d+)\.$/, '&nbsp;$1.')}</p>` : ''}${akIpucu && akIpucu !== q.ip ? `<p class="ak-ip">${akIpucu}</p>` : ''}${db(t('Anladım', 'Got it'), 'dev', 'c-ki')}</div>`; }
   const hz = q.tur === 'tanit' || (q.tur === 'diz' || q.tur === 'hece' ? s.diz.length === q.dog.length : q.tur === 'esles' ? s.bit.length === q.cift.length : s.sec != null);
   if (q.tur === 'soyle') return `<div class="dib"><button class="duz" data-k="soyleGoster" aria-expanded="${!!s.sozGor}">${s.sozGor ? t('Okunuşu gizle', 'Hide reading') : t('Okunuşu göster', 'Show reading')}</button><button class="duz" data-k="soyleAtla">${t('Atla', 'Skip')}</button>${db(t('Okudum', 'I’ve read it'), 'dev', 'c-ma')}</div>`;
   if (q.tur === 'ciz') return `<div class="dib"><p class="dym">${cizSoz(s, q)}</p></div>`;
@@ -2785,6 +2880,7 @@ function dersBitince(ok) {
     this.yanT++;
     if (this.sinav) { this.hak--; this.tam++; this.p = Math.min(1, this.tam / Math.max(1, this.top)); }
     else if (!this.hatK.includes(k)) this.hatK.push(k);
+    if (!this.sinav && !this.review) yanlisKaydet(k, DERS[this.ders]);
   }
   this.kal = Math.max(0, this.top - this.tam);
   saveLesson(this, { answered: true });
@@ -2807,6 +2903,7 @@ const DERSIRA = NDERS.flat();
 NDERS.flat().forEach((k, i) => { const D = DERS[k]; if (D && !D.u) { D.u = 1; D.d = i + 1; } });
 for (let u = 5; u <= 14; u++) { const L = Object.keys(UDERS[u] || {}).filter(k => DERS[k]?.q?.length).sort((a, b) => (DERS[a].d || 0) - (DERS[b].d || 0)); const k = L.at(-1), D = DERS[k]; if (D && !D.ak.some(x => x === `cumle/unite${u}`)) D.ak.splice(Math.max(0, D.ak.indexOf('instagram')), 0, `cumle/unite${u}`); }
 const OGR_VER = 4, OGR_MAX = 6, OGR_DAY = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const ISINMA_MAX = 3; // sonraki dersin başında sorulan en fazla eski yanlış
 function ogrenState() {
   if (typeof KB === 'undefined' || !KB.P) return OGR_LOCAL ||= { v: OGR_VER, ok: false, kart: {}, yarim: {} };
   const P = KB.P;
@@ -2822,6 +2919,45 @@ function ogrenState() {
   return x;
 }
 let OGR_LOCAL;
+// Yanlışı ders bitmeden kaydeder; hedef 24 saat içinde yeniden sormaktır ama süre dolunca kayıt silinmez.
+function yanlisKaydet(k, D) {
+  if (typeof SORU[k] !== 'function' || puansizMi(k)) return;
+  const o = ogrenState(), old = o.kart[k] || {};
+  o.kart[k] = { u: D?.u || old.u || 1, d: D?.d || old.d || 1, wrong: true, due: OGR_DAY(), n: old.n || 0, yanlisAt: Date.now() };
+  saklaOgr();
+}
+const bekleyenYanlislar = (limit = ISINMA_MAX) => Object.entries(ogrenState().kart)
+  .filter(([k, c]) => c?.wrong && typeof SORU[k] === 'function' && !puansizMi(k))
+  .sort((a, b) => (a[1].yanlisAt || 0) - (b[1].yanlisAt || 0))
+  .slice(0, limit).map(([k]) => k);
+// Yeni dersi açar; bekleyen yanlış varsa önce kısa ısınma turunu araya koyar. Yarım ders ve sınavda ısınma yoktur.
+function dersBaslat(id, git, yer, o) {
+  const keys = DERS[id]?.sinav || validYarim(id, ogrenState().yarim[id]) ? [] : bekleyenYanlislar();
+  if (!keys.length) return git(yer, o);
+  const s = freshDersBas('tekrar');
+  Object.assign(s, { lessonQ: [...keys], kuy: [...keys], reviewKeys: [...keys], top: keys.length, kal: keys.length, review: 1, once: 1, don: 'yol', isinma: { yer, s: o.s } });
+  return git('ders/tekrar', { s });
+}
+// Isınma cevaplarını işler: doğru bilinen bekleyenlerden çıkar, yanlış bilinen zamanı yenilenerek kalır.
+function isinmaKaydet(s) {
+  const sorulan = s.reviewKeys.filter(k => s.ilkK.includes(k) || !s.kuy.includes(k) || k === s.kuy[0] && s.faz === 'dogru');
+  reviewKaydet(s, sorulan);
+  saklaOgr();
+}
+function reviewKaydet(s, keys) {
+  const o = ogrenState(), day = OGR_DAY(), spans = [1, 3, 7, 14, 30];
+  for (const k of keys) {
+    const card = o.kart[k];
+    if (!card) continue;
+    if (s.ilkK.includes(k)) { card.wrong = true; card.due = day; card.yanlisAt = Date.now(); continue; }
+    card.n = card.wrong ? 0 : Math.min(spans.length - 1, (card.n || 0) + 1);
+    card.wrong = false;
+    delete card.yanlisAt;
+    const d = new Date(`${day}T12:00:00`);
+    d.setDate(d.getDate() + spans[card.n]);
+    card.due = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+}
 const validQueue = (list, base, ekVals, hatSet) => {
   if (!Array.isArray(list) || !list.length || new Set(list).size !== list.length) return false;
   const baseSet = new Set(base);
@@ -2943,7 +3079,7 @@ function recordReviewKeys(s, N, D) {
   const fresh = [...reading.filter(k => !failed.has(k)).slice(0, 1), ...meaning.filter(k => !failed.has(k)).slice(0, 1)];
   for (const k of new Set([...failed, ...fresh])) {
     const old = o.kart[k] || {};
-    o.kart[k] = { u: DERS[k]?.u || D.u || 1, d: DERS[k]?.d || D.d || 1, wrong: failed.has(k) || !!old.wrong, due: failed.has(k) ? today : old.due || next, n: old.n || 0 };
+    o.kart[k] = { u: DERS[k]?.u || D.u || 1, d: DERS[k]?.d || D.d || 1, wrong: failed.has(k) || !!old.wrong, due: failed.has(k) ? today : old.due || next, n: old.n || 0, ...(failed.has(k) || old.yanlisAt ? { yanlisAt: old.yanlisAt || Date.now() } : {}) };
   }
 }
 function ogrGlobal(name, fn) { try { globalThis[name] = fn; } catch {} }
@@ -3023,11 +3159,12 @@ function dersDevam(s, git) {
   if (s.faz === 'dogru') s.hatK = (s.hatK || []).filter(x => x !== q);
   if (D.sinav && s.hak <= 0) return typeof sinavBitir === 'function' ? sinavBitir(s, git) : git(D.seviye ? (s.tam > 3 ? 'seviye/takildi' : 'seviye/bas') : D.kal);
   if (yan && D.ek?.[q] && !s.ekl && typeof SORU[D.ek[q]] === 'function') { s.kuy.splice(1, 0, D.ek[q]); s.top++; s.ekl = 1; s.kal = Math.max(0, s.top - s.tam); }
-  const kom = s.kom, dogru = s.faz === 'dogru', y3 = yan && s.yanT === 3 && !s.sinav; s.kuy.shift(); let an = null;
+  const kom = s.kom, dogru = s.faz === 'dogru', y3 = yan && s.yanT === 3 && !s.sinav; s.kuy.shift(); let an = null; if (s.isinma) s.hatK = [];
   if (!s.kuy.length && s.hatK?.length) { s.kuy = [...s.hatK]; if (!s.once2) an = 'hata'; s.once2 = 1; s.once = 1; }
   if (!an && dogru && s.kuy.length && (kom === 5 || kom >= 10 && kom % 5 === 0)) an = kom === 5 ? 'bes' : 'on'; if (!an && y3 && s.kuy.length) an = 'moral';
   if (!s.kuy.length) {
-    if (s.review) { const o = ogrenState(), day = OGR_DAY(), spans = [1, 3, 7, 14, 30]; for (const k of s.reviewKeys || []) { const card = o.kart[k]; if (!card) continue; if (s.ilkK.includes(k)) { card.wrong = true; card.due = day; } else { const wasWrong = !!card.wrong; card.wrong = false; card.n = wasWrong ? 0 : Math.min(spans.length - 1, (card.n || 0) + 1); const d = new Date(`${day}T12:00:00`); d.setDate(d.getDate() + spans[card.n]); card.due = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; } } if (typeof KB !== 'undefined') { if (typeof KB.ders === 'function') KB.ders(s.ders, []); saklaOgr(); } return git('tekrar/bitti'); }
+    if (s.isinma) { isinmaKaydet(s); return git(s.isinma.yer, { s: s.isinma.s, geri: 1 }); }
+    if (s.review) { reviewKaydet(s, s.reviewKeys || []); if (typeof KB !== 'undefined') { if (typeof KB.ders === 'function') KB.ders(s.ders, []); saklaOgr(); } return git('tekrar/bitti'); }
     if (D.sinav) return typeof sinavBitir === 'function' ? sinavBitir(s, git) : git(D.gec);
     const N = SORULU(s.lessonQ || D.q), an1 = N.filter(x => SORU[x]?.()?.an), ok1 = N.filter(x => !SORU[x]?.()?.an), bil = L => [L.filter(x => !s.ilkK.includes(x)).length, L.length], oku = bil(ok1), anl = bil(an1), pay = N.length ? (oku[0] + anl[0]) / N.length : 1;
     const isReplay = Boolean(s.don || s.tekrar);
@@ -3094,7 +3231,10 @@ const dersEkr = {
       (s, b, y, git) => dersDevam(s, git),
       (s, b, y, git) => {
         saveLesson(s);
-        const hedef = s.tekrar && s.don
+        if (s.isinma) isinmaKaydet(s);
+        const hedef = s.isinma
+          ? (typeof yolHal === 'function' ? `yol/${yolHal()}` : 'yol')
+          : s.tekrar && s.don
           ? s.don
           : s.review
             ? 'tekrar'
@@ -3163,7 +3303,7 @@ const yhS = s => { const H = { akce: 0, seri: 0, harf: 0, tek: 0, ...yh(s.d) }, 
 const OYNANAN = ['Bu konumda yeni ders bulunmuyor. Önceki düğümleri tekrar edebilirsin.', 'There is no new lesson at this position. You can review earlier stops.'];
 const BOLH = ['bas', 'ikinci', 'ucuncu', 'dorduncu'];
 const DAD = r => r.d ? ara0(r.d.ad) : r.s ? t('Sandık', 'Chest') : t('Ünite sonu', 'Unit complete');
-const replayLesson = (id, s, git) => { const K = YKB(); if (!id) return; if (K?.kapali?.(id)) return K.cik?.('ogren', 'uyelik'); git('ders/yukleniyor', { s: { ...dersBas(id), yuk: 1, oto: 1, tekrar: 1, don: 'yol/' + ((typeof yolHal === 'function' ? yolHal() : s.d)), od: { akce: K?.P?.G?.akce || 0, seri: K?.P?.G?.seri || 0 } } }); };
+const replayLesson = (id, s, git) => { const K = YKB(); if (!id) return; if (K?.kapali?.(id)) return K.cik?.('ogren', 'uyelik'); dersBaslat(id, git, 'ders/yukleniyor', { s: { ...dersBas(id), yuk: 1, oto: 1, tekrar: 1, don: 'yol/' + ((typeof yolHal === 'function' ? yolHal() : s.d)), od: { akce: K?.P?.G?.akce || 0, seri: K?.P?.G?.seri || 0 } } }); };
 function yolYer(H) { let y = 214; const U = H.u.map((no, u) => { const o = YOLU(no, H.ok), ust = y, ters = u % 2 ? -1 : 1, ileri = u > H.su[0]; if (u) y += 56; if (ileri) y += 126; const N = o.y.map((n, i) => { const su = !H.tamam && H.su[0] === u && H.su[1] === i, bit = !!H.tamam || u < H.su[0] || u === H.su[0] && i < H.su[1]; if (su && !n.s) y += 40; const r = { ...n, i, u, x: 195 + ters * KIV[i % 8], y, su, bit }; y += n.k ? 118 : n.s ? 96 : su ? 106 : 88; return r; }); return { no, o, u, ust, N, ileri, sx: 195 + ters * 103, sy: N[2].y - 4 }; }); return { U, son: y, boy: y + 344 }; }
 const halka = (a, b, yeni) => { const y = (d, c, p, e = '') => `<path d="${d}" class="${c}" pathLength="1" style="stroke-dasharray:${p} 2" ${e}/>`, L = ['M50 5A45 42 0 0 1 50 89', 'M50 89A45 42 0 0 1 50 5']; return `<svg class="hlk ${yeni ? 'yn1' : ''}" viewBox="0 0 100 94" aria-hidden="true">${L.map(d => y(d, 'bs1', .9)).join('')}${[a, b].map((p, i) => p ? y(L[i], 'dl1', (p * .9).toFixed(3)) : '').join('')}</svg>`; };
 const yuz = y => y === '*' ? IK.yildiz : y.length === 1 ? nkt(y) : nh(y, y.length < 3 ? 'klm iki' : 'klm');
@@ -3195,7 +3335,7 @@ const yol = {
 <div class="yus">${ustS(H)}${unB(Y.U[0].o, 'data-ub')}</div>${s.d === 'ilk' && !s.svk ? `<div class="svk"><button class="svk1" data-git="seviye/giris"><b>${t('Kur’an okuyabiliyor musun?', 'Can you already read the Qur’an?')}</b><span>${t('Seviyeni bul, oradan başla', 'Find your level and start there')}</span></button><button class="svx" data-k="svx" aria-label="${t('Kapat', 'Close')}">${IK.carpi}</button></div>` : ''}<button class="dnb" data-k="don" hidden aria-label="${t('Sıradaki derse dön', 'Back to the current lesson')}">${SIM.yukari}</button>${menu('ogren')}</div>`; },
   ey: {
     dug: (s, b, y, git) => { const n = b.dataset.n, H = yhS(s); if (n.endsWith('-j')) { s.bal = n; s.taze = 0; s.kayd = 1; return true; } if (H.su[1] === 3 && n === H.su.join('-')) { git('sandik/kapali', { s: { od: s.od, u: H.u[H.su[0]] } }); return; } s.bal = s.bal === n ? null : n; s.taze = 0; s.kayd = 1; return true; },
-    basla: (s, b, y, git) => { const H = yhS(s), K = YKB(); if (H.uye) return K?.cik?.('ogren', 'uyelik') || y(OYNANAN); if (H.oyna && K?.kapali?.(H.oyna)) return K.cik?.('ogren', 'uyelik'); if (H.oyna && DERS[H.oyna]) return git('ders/yukleniyor', { s: { ...dersBas(H.oyna), yuk: 1, oto: 1, ilkG: !H.seri, od: { akce: H.akce, seri: H.seri } } }); y(OYNANAN); },
+    basla: (s, b, y, git) => { const H = yhS(s), K = YKB(); if (H.uye) return K?.cik?.('ogren', 'uyelik') || y(OYNANAN); if (H.oyna && K?.kapali?.(H.oyna)) return K.cik?.('ogren', 'uyelik'); if (H.oyna && DERS[H.oyna]) return dersBaslat(H.oyna, git, 'ders/yukleniyor', { s: { ...dersBas(H.oyna), yuk: 1, oto: 1, ilkG: !H.seri, od: { akce: H.akce, seri: H.seri } } }); y(OYNANAN); },
     harfler: (s, b, y, git) => { const H = yhS(s), n = H.harf; git('harfler/' + (n === 0 ? 'ilk' : n < 4 ? 'iki' : n === 28 ? 'tamam' : 'dokuz'), { s: { n1: n, oy: H.uye ? 'uye' : H.oyna || 0, od: { akce: H.akce, seri: H.seri } } }); },
     tekrar1: (s, b, y, git) => { const [u, i] = (s.bal || '0-0').split('-').map(Number), unit = yhS(s).u[u], ni = i === 7 ? 6 : i, ix = (unit - 1) * 12 + (ni < 3 ? ni * 2 : (ni - 1) * 2); return replayLesson(DERSIRA[ix], s, git); },
     tekrar2: (s, b, y, git) => { const [u, i] = (s.bal || '0-0').split('-').map(Number), unit = yhS(s).u[u], ni = i === 7 ? 6 : i, ix = (unit - 1) * 12 + (ni < 3 ? ni * 2 + 1 : (ni - 1) * 2 + 1); return replayLesson(DERSIRA[ix], s, git); },
@@ -3361,7 +3501,7 @@ const HOY = s => s.oy ?? { 0: 'la', 2: 'ilah' }[s.n1 ?? HSAY[s.d]], HYENI = k =>
 const harfler = {
   ad: ['Harfler', 'Letters'], hl: [['ilk', 'İlk gün', 'First day'], ['iki', 'İlk dersten sonra', 'After lesson one'], ['dokuz', 'Besmele bölümü bitti, 11 harf', '11 letters done'], ['isaret', 'Harekeler ve işaretler', 'Vowel marks'], ['tamam', '28 harf tamam', 'All 28 done']],
   ciz: s => { const n1 = s.n1 ?? HSAY[s.d], bil = BILH(n1), sr = SIRH(n1), us = h => bil.includes(h) ? (h === bil.at(-1) && n1 < 28 ? .7 : 1) : 0, tm = n1 === 28; return `<div class="kay byz hrf">${drm()}<div class="bsk"><button data-git="geri" aria-label="${t('Geri', 'Back')}">${IK.geri}</button><h1>${t('Harfler', 'Letters')}</h1><b>${n1}/28</b></div><div class="hyp">${tm ? db(t('Zayıfları çalış', 'Practise weak ones'), 'cal2') : db(!n1 ? t('Elif ve Lâm’ı öğren', 'Learn Alif and Lam') : HOY(s) && !HYENI(HOY(s)) || HOY(s) === 'uye' ? t('Sıradaki derse başla', 'Start the next lesson') : t(`${HAD(HRF.indexOf(sr[0]))} harfini öğren`, `Learn ${HAD(HRF.indexOf(sr[0]))}`), 'ogr')}</div><div class="hrg" dir="rtl">${HRF.map((h, i) => `<button class="${bil.includes(h) ? 'tm' : sr.includes(h) ? 'su' : ''}" data-k="hr" data-h="${i}" aria-label="${HAD(i)}, ${bil.includes(h) ? t('öğrendin', 'learned') : sr.includes(h) ? t('sırada', 'up next') : t('henüz değil', 'not yet')}">${nkt(h)}<span>${HAD(i)}</span><i style="--p:${us(h)}"></i></button>`).join('')}</div>${ISR().map(([b, L]) => `<h2>${b}</h2><div class="hrg u" dir="rtl">${L.map(([g, ad, n]) => `<button class="${n1 >= n ? 'tm' : ''}" data-k="is" data-m="${ad}">${nh(g)}<span>${ad}</span><i style="--p:${n1 > n ? 1 : n1 === n ? .5 : 0}"></i></button>`).join('')}</div>`).join('')}</div>`; },
-  ey: { hr: (s, b, y, git) => git('harf/' + ({ 25: 'he', 26: 'vav' }[b.dataset.h] || 'be'), { s: { ...HSUR(s), i: +b.dataset.h, n1: s.n1 ?? HSAY[s.d], alt: s.d } }), is: (s, b, y) => y(calan(b.dataset.m)), ogr: (s, b, y, git) => { const k = HOY(s); if (k === 'uye' || KB.kapali(k)) return void KB.cik('ogren', 'uyelik'); DERS[k] ? git('ders/yukleniyor', { s: { ...dersBas(k), yuk: 1, oto: 1, ilkG: s.od && !s.od.seri, od: s.od } }) : y(OYNANAN); }, cal2: (s, b, y, git) => git('ders/tekrar') },
+  ey: { hr: (s, b, y, git) => git('harf/' + ({ 25: 'he', 26: 'vav' }[b.dataset.h] || 'be'), { s: { ...HSUR(s), i: +b.dataset.h, n1: s.n1 ?? HSAY[s.d], alt: s.d } }), is: (s, b, y) => y(calan(b.dataset.m)), ogr: (s, b, y, git) => { const k = HOY(s); if (k === 'uye' || KB.kapali(k)) return void KB.cik('ogren', 'uyelik'); DERS[k] ? dersBaslat(k, git, 'ders/yukleniyor', { s: { ...dersBas(k), yuk: 1, oto: 1, ilkG: s.od && !s.od.seri, od: s.od } }) : y(OYNANAN); }, cal2: (s, b, y, git) => git('ders/tekrar') },
   kur: (kok, s) => { if (s.d === 'isaret' && !s.kd) { s.kd = 1; const k = kok.querySelector('.kay'); k.scrollTop = k.scrollHeight; } }
 };
 const harf = {
@@ -3727,7 +3867,7 @@ function Telefon(kok, id, d, cik, sabit) {
 }
 
 const AL=()=>{},VER=()=>{if(!__A||KB.aktif!=='ogren')return;const P=KB.P;if(__A.id==='sandik'&&__A.s.d.startsWith('acildi')){const u=__A.s.u||1,k=Object.values(SAN[u]?.giy||{})[0];if((P.yolSandik||0)<u){P.yolSandik=u;if(k&&!P.G.sahip.includes(k))P.G.sahip.push(k);KB.sakla()}}},EKLEDE=()=>({}),SAKLAN=()=>{};const yolHal=()=>{const n=Math.max(0,Math.min(168,Number(KB.P.od)||0)),P=KB.P;if(n===168)return 'tamam';if(n<12)return ['ilk','bitti','ucuncu',P.uye?'dorduncu':'uyelik','besinci','altinci',(P.yolSandik||0)>=1?'sandiktan':'sandik','sekizinci','dokuzuncu','onuncu','onbirinci','onikinci'][n];const u=(n/12|0)+1,i=n%12;return i===6?(P.yolSandik||0)>=u?'u'+u+'d7':'u'+u+'s':'u'+u+'d'+(i+1)};globalThis.yolHal=yolHal;
-const ACIL=(hedef,o)=>{if(hedef==='ders'){if(KB.P.od>=KB.dersler.length){tazeT('yol','tamam');return}tazeT('yol',yolHal());const ad=KB.siradaki()[0];if(KB.kapali(ad)){KB.cik('ogren','uyelik');return}__A.git('ders/yukleniyor',{s:{...dersBas(ad),yuk:1,oto:1,ilkG:!KB.P.G.seri}});return}if(!__A||!o.geri&&__A.id==='yol')tazeT('yol',yolHal())};
+const ACIL=(hedef,o)=>{if(hedef==='ders'){if(KB.P.od>=KB.dersler.length){tazeT('yol','tamam');return}tazeT('yol',yolHal());const ad=KB.siradaki()[0];if(KB.kapali(ad)){KB.cik('ogren','uyelik');return}dersBaslat(ad,(yer,o)=>__A.git(yer,o),'ders/yukleniyor',{s:{...dersBas(ad),yuk:1,oto:1,ilkG:!KB.P.G.seri}});return}if(!__A||!o.geri&&__A.id==='yol')tazeT('yol',yolHal())};
 DIL.d = KB.dil; document.documentElement.lang = DIL.d; if (KB.koyu()) koyuKur(1);
 const KOKTEL = document.getElementById('kap').appendChild(document.createElement('div')), KOKLER = ['kok', 'akis', 'yol', 'soru'];
 const cik = (yer, ek) => KB.cik(SEK, yer, ek || EKLEDE(yer));
